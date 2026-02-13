@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Бюджет дизайн-команды и проекта — Игра-Презентация</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;--card:#111827;--border:#1e2d40;
+  --accent:#00e5a0;--accent2:#00b8ff;--warn:#ff6b6b;--gold:#ffd700;
+  --txt:#e8edf4;--muted:#7a8ba0;
+  --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow:hidden;}
+#topBar{position:fixed;top:0;left:0;width:100%;height:4px;z-index:999;background:rgba(255,255,255,.06);}
+#topBarFill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s;}
+#app{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.slide{
+  display:none;flex-direction:column;align-items:center;justify-content:flex-start;
+  width:100%;max-width:1000px;min-height:80vh;
+  padding:48px 40px;border-radius:var(--radius);
+  background:var(--card);border:1px solid var(--border);
+  animation:fadeUp .5s ease;position:relative;overflow-y:auto;max-height:95vh;
+}
+.slide.active{display:flex;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.tag{display:inline-block;padding:4px 14px;border:1px solid var(--accent);color:var(--accent);font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;border-radius:100px;margin-bottom:14px;}
+h1{font-size:42px;font-weight:900;line-height:1.15;text-align:center;margin-bottom:12px;}
+h1 span,h2 span{color:var(--accent);}
+h2{font-size:28px;font-weight:800;line-height:1.2;text-align:center;margin-bottom:10px;}
+h3{font-size:20px;font-weight:700;margin-bottom:8px;}
+.sub{font-size:14px;color:var(--muted);line-height:1.6;text-align:center;max-width:680px;margin-bottom:28px;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:14px 32px;
+  background:var(--accent);color:var(--bg);font-family:inherit;font-size:15px;font-weight:700;
+  border:none;border-radius:12px;cursor:pointer;transition:.2s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,229,160,.25);}
+.btn-outline{background:transparent;border:1.5px solid var(--accent);color:var(--accent);}
+.btn-outline:hover{background:var(--accent);color:var(--bg);}
+.btn-sm{padding:10px 20px;font-size:13px;border-radius:10px;}
+.btn-warn{background:var(--warn);color:#fff;}
+.btn-gold{background:var(--gold);color:#1a1a2e;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;width:100%;margin:20px 0;}
+.c-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:left;}
+.c-card h4{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:6px;}
+.c-card p{font-size:13px;color:var(--muted);line-height:1.5;}
+.q-options{display:flex;flex-direction:column;gap:10px;width:100%;max-width:600px;margin:16px 0;}
+.q-opt{
+  padding:14px 20px;border:1.5px solid var(--border);border-radius:12px;
+  background:rgba(255,255,255,.02);cursor:pointer;font-size:14px;font-weight:500;
+  transition:.2s;text-align:left;
+}
+.q-opt:hover{border-color:var(--accent);background:rgba(0,229,160,.06);}
+.q-opt.correct{border-color:var(--accent);background:rgba(0,229,160,.15);color:var(--accent);}
+.q-opt.wrong{border-color:var(--warn);background:rgba(255,107,107,.12);color:var(--warn);}
+.q-opt.disabled{pointer-events:none;opacity:.6;}
+.num-input{
+  padding:14px 20px;border:1.5px solid var(--border);border-radius:12px;
+  background:rgba(255,255,255,.04);color:var(--txt);font-family:inherit;
+  font-size:18px;font-weight:700;text-align:center;width:240px;outline:none;
+}
+.num-input:focus{border-color:var(--accent);}
+.timer{
+  position:absolute;top:16px;right:20px;font-size:13px;font-weight:700;
+  color:var(--accent);padding:6px 14px;border:1px solid var(--accent);border-radius:8px;
+}
+.timer.urgent{color:var(--warn);border-color:var(--warn);animation:pulse .5s infinite alternate;}
+@keyframes pulse{to{opacity:.4;}}
+.score-bar{
+  position:absolute;top:16px;left:20px;font-size:12px;font-weight:600;
+  color:var(--gold);display:flex;align-items:center;gap:6px;
+}
+.score-bar svg{width:16px;height:16px;}
+.explain{
+  margin-top:14px;padding:14px 20px;border-radius:10px;font-size:13px;line-height:1.6;
+  max-width:700px;width:100%;display:none;
+}
+.explain.show{display:block;}
+.explain.ok{background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);color:#9de8c8;}
+.explain.fail{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.2);color:#ffb0b0;}
+.mini-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;}
+.mini-table th,.mini-table td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);}
+.mini-table th{color:var(--accent);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:1px;}
+.mini-table td{color:var(--muted);}
+.mini-table tr:hover td{color:var(--txt);}
+.scenario-card{
+  width:100%;padding:20px;border-radius:12px;background:rgba(0,229,160,.04);
+  border:1px solid rgba(0,229,160,.15);margin:12px 0;
+}
+.scenario-card .label{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;}
+.budget-bar{height:10px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden;margin:8px 0;}
+.budget-fill{height:100%;border-radius:5px;transition:width .4s;}
+.slide-nav{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center;}
+
+/* ─── ESTIMATE ROUND SPECIFIC ─── */
+.brief-box{
+  width:100%;padding:24px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(0,229,160,.06),rgba(0,184,255,.04));
+  border:1px solid rgba(0,229,160,.2);margin:16px 0;text-align:left;
+}
+.brief-box h3{color:var(--accent);margin-bottom:10px;font-size:16px;}
+.brief-box p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:6px;}
+.brief-box strong{color:var(--txt);}
+.est-grid{
+  display:grid;grid-template-columns:1fr;gap:0;width:100%;
+  border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:16px 0;
+}
+.est-header{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:0;
+  background:rgba(0,229,160,.08);padding:12px 16px;font-size:11px;font-weight:700;
+  color:var(--accent);text-transform:uppercase;letter-spacing:1px;
+}
+.est-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:0;
+  padding:14px 16px;border-bottom:1px solid var(--border);align-items:center;
+  transition:.15s;
+}
+.est-row:last-child{border-bottom:none;}
+.est-row:hover{background:rgba(255,255,255,.02);}
+.est-row .role-name{font-size:14px;font-weight:600;color:var(--txt);}
+.est-row .role-hint{font-size:11px;color:var(--muted);margin-top:2px;}
+.est-row input{
+  width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;
+  background:rgba(255,255,255,.04);color:var(--txt);font-family:inherit;
+  font-size:14px;font-weight:600;text-align:center;outline:none;
+}
+.est-row input:focus{border-color:var(--accent);}
+.est-row input.ok-input{border-color:var(--accent);background:rgba(0,229,160,.08);}
+.est-row input.err-input{border-color:var(--warn);background:rgba(255,107,107,.08);}
+.est-row .auto-val{
+  font-size:14px;font-weight:700;color:var(--accent);text-align:center;
+}
+.est-total{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:0;
+  padding:14px 16px;background:rgba(0,229,160,.05);font-weight:700;font-size:14px;
+  border-top:2px solid var(--accent);
+}
+.est-total span{text-align:center;}
+.est-total span:first-child{text-align:left;color:var(--txt);}
+
+.summary-strip{
+  display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:16px 0;width:100%;
+}
+.summary-item{
+  padding:16px 20px;border-radius:12px;background:rgba(255,255,255,.03);
+  border:1px solid var(--border);text-align:center;min-width:130px;flex:1;
+}
+.summary-item .s-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;}
+.summary-item .s-value{font-size:20px;font-weight:800;}
+.est-check-mark{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  font-size:16px;display:none;
+}
+
+/* ─── LEVEL SELECT ─── */
+.level-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:20px 0;}
+.level-card{
+  padding:24px 20px;border-radius:14px;background:rgba(255,255,255,.03);
+  border:1.5px solid var(--border);cursor:pointer;text-align:center;
+  min-width:180px;flex:1;max-width:260px;transition:.2s;
+}
+.level-card:hover{border-color:var(--accent);background:rgba(0,229,160,.04);transform:translateY(-2px);}
+.level-card h4{font-size:16px;font-weight:800;margin-bottom:6px;}
+.level-card p{font-size:12px;color:var(--muted);line-height:1.5;}
+.level-card .diff{
+  display:inline-block;padding:3px 10px;border-radius:6px;font-size:10px;
+  font-weight:700;letter-spacing:1px;margin-top:10px;
+}
+
+@media(max-width:700px){
+  .slide{padding:32px 16px;}
+  h1{font-size:28px;}h2{font-size:22px;}
+  .cards{grid-template-columns:1fr;}
+  .est-header,.est-row,.est-total{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;font-size:11px;padding:10px 8px;}
+  .est-row input{padding:6px 4px;font-size:12px;}
+  .brief-box{padding:16px;}
+  .summary-strip{gap:8px;}
+  .summary-item{padding:12px 10px;min-width:100px;}
+  .summary-item .s-value{font-size:16px;}
+  .level-cards{flex-direction:column;align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="topBar"><div id="topBarFill"></div></div>
+<div id="app">
+
+<!-- ═══════════════ SLIDE 0 — ОБЛОЖКА ═══════════════ -->
+<div class="slide active" id="s0">
+  <div class="tag">Тема №3 · Игра-Презентация</div>
+  <h1>Бюджет дизайн‑команды<br>и <span>проекта</span></h1>
+  <p class="sub">Интерактивный курс: изучайте теорию → проверяйте знания → считайте реальные сметы. Подходит для преподавателей и студентов.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" onclick="goSlide(1)">Начать обучение →</button>
+    <button class="btn btn-outline" onclick="goSlide(100)">Только игра</button>
+  </div>
+  <div style="margin-top:24px;font-size:12px;color:var(--muted);">Лучший результат: <span id="bestScore" style="color:var(--gold);font-weight:700;">—</span></div>
+</div>
+
+<!-- ═══════════════ SLIDES 1–6 — ТЕОРИЯ ═══════════════ -->
+<div class="slide" id="s1">
+  <div class="tag">Глава 1</div>
+  <h2>Что такое <span>бюджет проекта</span>?</h2>
+  <p class="sub">Бюджет проекта — документ, отражающий плановые доходы и расходы, распределённые по статьям и временным периодам, для достижения целей проекта.</p>
+  <div class="cards">
+    <div class="c-card"><h4>📋 Документ</h4><p>Структурированный план всех финансовых потоков проекта.</p></div>
+    <div class="c-card"><h4>💰 Статьи расходов</h4><p>ФОТ, софт, оборудование, аутсорс, маркетинг, налоги, резерв.</p></div>
+    <div class="c-card"><h4>📅 Привязка к этапам</h4><p>Расходы по фазам: пресейл → дизайн → разработка → тестирование.</p></div>
+    <div class="c-card"><h4>🎯 Зачем?</h4><p>Контроль рентабельности, обоснование цены, управление cash-flow.</p></div>
+  </div>
+  <div class="slide-nav">
+    <button class="btn btn-outline btn-sm" onclick="goSlide(0)">← Назад</button>
+    <button class="btn btn-sm" onclick="goSlide(2)">Далее →</button>
+  </div>
+</div>
+
+<div class="slide" id="s2">
+  <div class="tag">Глава 2</div>
+  <h2>Структура расходов <span>дизайн‑проекта</span></h2>
+  <p class="sub">Ключевое — правильно разделить постоянные и переменные расходы.</p>
+  <table class="mini-table">
+    <tr><th>Статья</th><th>Тип</th><th>Пример</th><th>Доля</th></tr>
+    <tr><td>ФОТ (зарплаты + взносы)</td><td>Пост. / Перем.</td><td>Штат + фрилансеры</td><td>40–60 %</td></tr>
+    <tr><td>Софт и лицензии</td><td>Постоянные</td><td>Figma, Adobe, 3D</td><td>5–10 %</td></tr>
+    <tr><td>Оборудование</td><td>Постоянные</td><td>Mac, мониторы</td><td>5–8 %</td></tr>
+    <tr><td>Аутсорс</td><td>Переменные</td><td>3D, копирайт, видео</td><td>10–20 %</td></tr>
+    <tr><td>Маркетинг</td><td>Переменные</td><td>Реклама, выставки</td><td>5–10 %</td></tr>
+    <tr><td>Налоги</td><td>Постоянные</td><td>УСН, НДФЛ, страховые</td><td>6–15 %</td></tr>
+    <tr><td>Резерв</td><td>—</td><td>Правки, форс-мажор</td><td>5–15 %</td></tr>
+  </table>
+  <div class="slide-nav">
+    <button class="btn btn-outline btn-sm" onclick="goSlide(1)">← Назад</button>
+    <button class="btn btn-sm" onclick="goSlide(3)">Далее →</button>
+  </div>
+</div>
+
+<div class="slide" id="s3">
+  <div class="tag">Глава 3</div>
+  <h2>Себестоимость <span>часа</span> специалиста</h2>
+  <p class="sub">Знать стоимость часа каждого участника — основа точной оценки.</p>
+  <div class="scenario-card">
+    <div class="label">Формула</div>
+    <p style="font-size:17px;font-weight:800;color:var(--txt);margin:8px 0;">Себестоимость часа = (ЗП + налоги + софт + офис + аморт.) ÷ продуктивные часы</p>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px;">Пример: 120 000 ₽ ЗП + 15 200 ₽ налоги + 3 000 ₽ софт + 5 000 ₽ офис + 4 000 ₽ аморт. = 147 200 ₽ ÷ 140 ч ≈ <strong style="color:var(--accent);">1 051 ₽/ч</strong></p>
+  </div>
+  <div class="cards" style="grid-template-columns:repeat(3,1fr);">
+    <div class="c-card"><h4>Junior</h4><p>ЗП 60–80 тыс. ₽<br>~500–700 ₽/ч</p></div>
+    <div class="c-card"><h4>Middle</h4><p>ЗП 100–150 тыс. ₽<br>~900–1 200 ₽/ч</p></div>
+    <div class="c-card"><h4>Senior / Lead</h4><p>ЗП 180–250 тыс. ₽<br>~1 500–2 000 ₽/ч</p></div>
+  </div>
+  <div class="slide-nav">
+    <button class="btn btn-outline btn-sm" onclick="goSlide(2)">← Назад</button>
+    <button class="btn btn-sm" onclick="goSlide(4)">Далее →</button>
+  </div>
+</div>
+
+<div class="slide" id="s4">
+  <div class="tag">Глава 4</div>
+  <h2>Модели <span>ценообразования</span></h2>
+  <p class="sub">Как превратить себестоимость в цену для клиента?</p>
+  <div class="cards">
+    <div class="c-card"><h4>1. Cost + Margin</h4><p>Себестоимость + маржа 30–50 %. Для типовых проектов.</p><p style="color:var(--accent);font-weight:700;margin-top:8px;">Цена = Себест. × 1.4</p></div>
+    <div class="c-card"><h4>2. Value-Based</h4><p>Цена = ценность для клиента (ROI). Зарабатывайте больше.</p><p style="color:var(--accent);font-weight:700;margin-top:8px;">Цена = f(ценность)</p></div>
+    <div class="c-card"><h4>3. Пакетные тарифы</h4><p>Фиксированная цена за набор работ. Удобно клиенту.</p><p style="color:var(--accent);font-weight:700;margin-top:8px;">Пакет = Σ(часы × ставка) + маржа</p></div>
+  </div>
+  <div class="slide-nav">
+    <button class="btn btn-outline btn-sm" onclick="goSlide(3)">← Назад</button>
+    <button class="btn btn-sm" onclick="goSlide(5)">Далее →</button>
+  </div>
+</div>
+
+<div class="slide" id="s5">
+  <div class="tag">Глава 5</div>
+  <h2>Бюджет <span>дизайн‑команды</span></h2>
+  <table class="mini-table">
+    <tr><th>Позиция</th><th>Кол.</th><th>ЗП/мес</th><th>С налогами</th><th>Год</th></tr>
+    <tr><td>Арт-директор</td><td>1</td><td>200 000 ₽</td><td>254 000 ₽</td><td>3 048 000 ₽</td></tr>
+    <tr><td>UX/UI дизайнер</td><td>2</td><td>140 000 ₽</td><td>177 800 ₽</td><td>4 267 200 ₽</td></tr>
+    <tr><td>Моушн-дизайнер</td><td>1</td><td>160 000 ₽</td><td>203 200 ₽</td><td>2 438 400 ₽</td></tr>
+    <tr><td>3D-визуализатор</td><td>1</td><td>150 000 ₽</td><td>190 500 ₽</td><td>2 286 000 ₽</td></tr>
+    <tr><td>PM</td><td>1</td><td>120 000 ₽</td><td>152 400 ₽</td><td>1 828 800 ₽</td></tr>
+    <tr><td colspan="4" style="text-align:right;font-weight:700;color:var(--txt);">Итого ФОТ:</td><td style="font-weight:800;color:var(--accent);">13 868 400 ₽</td></tr>
+    <tr><td colspan="4" style="text-align:right;color:var(--muted);">+ накладные (~20 %):</td><td style="color:var(--accent);">~2 774 000 ₽</td></tr>
+    <tr><td colspan="4" style="text-align:right;font-weight:700;">Полный бюджет:</td><td style="font-weight:800;color:var(--gold);">~16 642 000 ₽/год</td></tr>
+  </table>
+  <div class="slide-nav">
+    <button class="btn btn-outline btn-sm" onclick="goSlide(4)">← Назад</button>
+    <button class="btn btn-sm" onclick="goSlide(6)">Далее →</button>
+  </div>
+</div>
+
+<div class="slide" id="s6">
+  <div class="tag">Глава 6</div>
+  <h2>Риски и <span>резервный фонд</span></h2>
+  <p class="sub">Бюджет без резерва — путь к кассовому разрыву.</p>
+  <div class="cards">
+    <div class="c-card"><h4>⚠️ Скоуп-крип</h4><p>Клиент расширяет ТЗ → фиксируйте объём в договоре.</p></div>
+    <div class="c-card"><h4>⏳ Задержки</h4><p>Сроки двигаются → буферы + agile-спринты.</p></div>
+    <div class="c-card"><h4>🔄 Правки</h4><p>Бесконечные итерации → лимит 2–3 раунда правок.</p></div>
+    <div class="c-card"><h4>📉 Неоплата</h4><p>Клиент уходит → аванс 30–50 %, поэтапная оплата.</p></div>
+  </div>
+  <div class="scenario-card">
+    <div class="label">Правило</div>
+    <p style="font-size:15px;color:var(--txt);font-weight:600;">Резерв = Бюджет × 10 % (типовой) или × 15 % (нестандартный)</p>
+  </div>
+  <div class="slide-nav">
+    <button class="btn btn-outline btn-sm" onclick="goSlide(5)">← Назад</button>
+    <button class="btn btn-gold btn-sm" onclick="goSlide(100)">🎮 Начать игру →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 100 — РАУНД 1: РАЗМИНКА ═══════════════ -->
+<div class="slide" id="s100">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span id="scoreDisplay">0</span></div>
+  <div class="tag">Раунд 1 · Разминка</div>
+  <h2>Что такое <span>бюджет проекта</span>?</h2>
+  <div class="q-options" id="q1opts">
+    <div class="q-opt" onclick="answer(this,1,false)">Список сотрудников проекта</div>
+    <div class="q-opt" onclick="answer(this,1,true)">Документ с плановыми доходами и расходами по статьям и периодам</div>
+    <div class="q-opt" onclick="answer(this,1,false)">Коммерческое предложение для клиента</div>
+    <div class="q-opt" onclick="answer(this,1,false)">Годовой отчёт о прибыли</div>
+  </div>
+  <div class="explain" id="ex1">Бюджет — управленческий инструмент: все статьи расходов привязаны к этапам. Контроль рентабельности и cash-flow.</div>
+  <div class="slide-nav"><button class="btn btn-sm" id="next1" style="display:none;" onclick="goSlide(101)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDE 101 — Р1: ФОТ ═══════════════ -->
+<div class="slide" id="s101">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="timer" id="timer101">30 с</div>
+  <div class="tag">Раунд 1 · Вопрос 2</div>
+  <h2>Доля <span>ФОТ</span> в бюджете дизайн-проекта?</h2>
+  <div class="q-options" id="q2opts">
+    <div class="q-opt" onclick="answer(this,2,false)">10–20 %</div>
+    <div class="q-opt" onclick="answer(this,2,true)">40–60 %</div>
+    <div class="q-opt" onclick="answer(this,2,false)">70–90 %</div>
+    <div class="q-opt" onclick="answer(this,2,false)">25–30 %</div>
+  </div>
+  <div class="explain" id="ex2">ФОТ — основная статья: 40–60 % от общего бюджета. Включает зарплаты, налоги и взносы.</div>
+  <div class="slide-nav"><button class="btn btn-sm" id="next2" style="display:none;" onclick="goSlide(102)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDE 102 — Р2: РАСЧЁТ 1 ═══════════════ -->
+<div class="slide" id="s102">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="timer" id="timer102">45 с</div>
+  <div class="tag">Раунд 2 · Расчёт</div>
+  <h2>Себестоимость <span>часа</span></h2>
+  <p class="sub">ЗП 120 000 ₽ + налоги 15 200 ₽ + софт 3 000 ₽ + офис 5 000 ₽ + аморт. 4 000 ₽. Продуктивных часов: 140/мес. Ответ?</p>
+  <input class="num-input" id="calcInput1" placeholder="₽/ч" type="number">
+  <div style="margin-top:12px;"><button class="btn btn-sm" onclick="checkCalc(1,1051,30)">Проверить</button></div>
+  <div class="explain" id="exCalc1">147 200 ÷ 140 ≈ <strong>1 051 ₽/ч</strong></div>
+  <div class="slide-nav"><button class="btn btn-sm" id="nextCalc1" style="display:none;" onclick="goSlide(103)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDE 103 — Р2: РАСЧЁТ 2 ═══════════════ -->
+<div class="slide" id="s103">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="timer" id="timer103">45 с</div>
+  <div class="tag">Раунд 2 · Расчёт 2</div>
+  <h2>Цена <span>для клиента</span></h2>
+  <p class="sub">Себестоимость 180 000 ₽, маржа 40 %. Цена = ?</p>
+  <input class="num-input" id="calcInput2" placeholder="₽" type="number">
+  <div style="margin-top:12px;"><button class="btn btn-sm" onclick="checkCalc(2,252000,5000)">Проверить</button></div>
+  <div class="explain" id="exCalc2">180 000 × 1.4 = <strong>252 000 ₽</strong></div>
+  <div class="slide-nav"><button class="btn btn-sm" id="nextCalc2" style="display:none;" onclick="goSlide(104)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDE 104 — Р2: РАСЧЁТ 3 ═══════════════ -->
+<div class="slide" id="s104">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="timer" id="timer104">60 с</div>
+  <div class="tag">Раунд 2 · Расчёт 3</div>
+  <h2>Годовой <span>ФОТ</span> команды</h2>
+  <p class="sub">3 человека: дизайнер 140 000 ₽ + разработчик 180 000 ₽ + PM 120 000 ₽. Налоги +27 %. Год = ?</p>
+  <input class="num-input" id="calcInput3" placeholder="₽/год" type="number">
+  <div style="margin-top:12px;"><button class="btn btn-sm" onclick="checkCalc(3,6705600,50000)">Проверить</button></div>
+  <div class="explain" id="exCalc3">440 000 × 1.27 = 558 800 ₽/мес × 12 = <strong>6 705 600 ₽</strong></div>
+  <div class="slide-nav"><button class="btn btn-sm" id="nextCalc3" style="display:none;" onclick="goSlide(105)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDE 105 — Р3: КЛАССИФИКАЦИЯ ═══════════════ -->
+<div class="slide" id="s105">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="tag">Раунд 3 · Классификация</div>
+  <h2>Постоянные или <span>переменные</span>?</h2>
+  <p class="sub">Нажмите правильную категорию для каждой статьи.</p>
+  <div id="sortGame" style="width:100%;max-width:600px;"></div>
+  <div class="slide-nav"><button class="btn btn-sm" id="nextSort" style="display:none;" onclick="goSlide(106)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDE 106 — Р4: СЦЕНАРИЙ 1 ═══════════════ -->
+<div class="slide" id="s106">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="tag">Раунд 4 · Сценарий</div>
+  <h2>Клиент просит <span>скидку 25 %</span></h2>
+  <p class="sub">Заказ 400 000 ₽, себестоимость 260 000 ₽ (маржа ~35 %). Скидка = −100 000 ₽. Что делать?</p>
+  <div class="q-options" id="q4opts">
+    <div class="q-opt" onclick="answer(this,4,false)">Дать скидку — клиент важнее</div>
+    <div class="q-opt" onclick="answer(this,4,false)">Отказать категорически</div>
+    <div class="q-opt" onclick="answer(this,4,true)">Предложить сокращённый скоуп, сохранив маржу</div>
+    <div class="q-opt" onclick="answer(this,4,false)">Согласиться, увеличив сроки вдвое</div>
+  </div>
+  <div class="explain" id="ex4">Не режьте маржу — корректируйте объём. 25 % скидка при 35 % марже оставит 10 %. Один форс-мажор = убыток.</div>
+  <div class="slide-nav"><button class="btn btn-sm" id="next4" style="display:none;" onclick="goSlide(107)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDE 107 — Р4: СЦЕНАРИЙ 2 ═══════════════ -->
+<div class="slide" id="s107">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="tag">Раунд 4 · Сценарий 2</div>
+  <h2>Проект <span>превышает бюджет</span></h2>
+  <p class="sub">Потрачено 70 % бюджета, сделано 45 % работ. Ваши действия?</p>
+  <div class="q-options" id="q5opts">
+    <div class="q-opt" onclick="answer(this,5,false)">Продолжать и надеяться</div>
+    <div class="q-opt" onclick="answer(this,5,true)">Ревизия: найти причину, пересмотреть план, обсудить с клиентом</div>
+    <div class="q-opt" onclick="answer(this,5,false)">Уволить самого дорогого</div>
+    <div class="q-opt" onclick="answer(this,5,false)">Заморозить проект</div>
+  </div>
+  <div class="explain" id="ex5">Ранняя диагностика + открытая коммуникация. Понять причину перерасхода → скорректировать план → обсудить варианты с клиентом.</div>
+  <div class="slide-nav"><button class="btn btn-sm" id="next5" style="display:none;" onclick="goSlide(108)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDES 108–110 — Р5: БЛИЦ ═══════════════ -->
+<div class="slide" id="s108">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="timer" id="timer108">20 с</div>
+  <div class="tag">Раунд 5 · Блиц</div>
+  <h2>Какой <span>резерв</span> закладывать?</h2>
+  <div class="q-options" id="q6opts">
+    <div class="q-opt" onclick="answer(this,6,false)">1–3 %</div>
+    <div class="q-opt" onclick="answer(this,6,true)">5–15 %</div>
+    <div class="q-opt" onclick="answer(this,6,false)">25–30 %</div>
+    <div class="q-opt" onclick="answer(this,6,false)">50 %</div>
+  </div>
+  <div class="explain" id="ex6">5–15 %: типовой проект 5–10 %, нестандартный 10–15 %.</div>
+  <div class="slide-nav"><button class="btn btn-sm" id="next6" style="display:none;" onclick="goSlide(109)">→</button></div>
+</div>
+
+<div class="slide" id="s109">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="timer" id="timer109">20 с</div>
+  <div class="tag">Раунд 5 · Блиц 2</div>
+  <h2><span>Value-Based</span> — это:</h2>
+  <div class="q-options" id="q7opts">
+    <div class="q-opt" onclick="answer(this,7,false)">Себестоимость + фикс. маржа</div>
+    <div class="q-opt" onclick="answer(this,7,false)">Часовая ставка × время</div>
+    <div class="q-opt" onclick="answer(this,7,true)">Цена = ценность результата для клиента</div>
+    <div class="q-opt" onclick="answer(this,7,false)">Средняя по рынку</div>
+  </div>
+  <div class="explain" id="ex7">Value-Based — цена привязана к бизнес-результату клиента (ROI), а не к вашим затратам.</div>
+  <div class="slide-nav"><button class="btn btn-sm" id="next7" style="display:none;" onclick="goSlide(110)">→</button></div>
+</div>
+
+<div class="slide" id="s110">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="timer" id="timer110">20 с</div>
+  <div class="tag">Раунд 5 · Блиц 3</div>
+  <h2>Что такое <span>скоуп-крип</span>?</h2>
+  <div class="q-options" id="q8opts">
+    <div class="q-opt" onclick="answer(this,8,true)">Неконтролируемое расширение объёма работ сверх ТЗ</div>
+    <div class="q-opt" onclick="answer(this,8,false)">Сокращение бюджета клиентом</div>
+    <div class="q-opt" onclick="answer(this,8,false)">Метод оценки стоимости</div>
+    <div class="q-opt" onclick="answer(this,8,false)">Увольнение для экономии</div>
+  </div>
+  <div class="explain" id="ex8">Scope creep — «расползание» объёма. Клиент добавляет задачи, правки копятся. Защита: чёткое ТЗ + доп. соглашения.</div>
+  <div class="slide-nav"><button class="btn btn-sm" id="next8" style="display:none;" onclick="goSlide(111)">→</button></div>
+</div>
+
+<!-- ═══════════════ SLIDE 111 — Р6: БЮДЖЕТ-СИМУЛЯТОР ═══════════════ -->
+<div class="slide" id="s111">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="tag">Раунд 6 · Симулятор</div>
+  <h2>Распределите <span>бюджет</span></h2>
+  <p class="sub">Лендинг за 150 000 ₽. Двигайте ползунки, маржа ≥ 25 %.</p>
+  <div id="simGame" style="width:100%;max-width:600px;"></div>
+  <div class="slide-nav"><button class="btn btn-sm" id="nextSim" style="display:none;" onclick="goSlide(300)">🧾 К смете →</button></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- ═══════════════ SLIDE 300 — ВЫБОР СМЕТЫ ═══════════════ -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide" id="s300">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div class="tag">Раунд 7 · Составь смету</div>
+  <h2>Выберите <span>проект</span></h2>
+  <p class="sub">Вам поступил бриф от клиента. Нужно посчитать часы, стоимость каждого участника и составить финальную смету. Выберите сложность:</p>
+  <div class="level-cards">
+    <div class="level-card" onclick="startEstimate(0)">
+      <h4>🟢 Лендинг</h4>
+      <p>Промо-страница для мероприятия. 4 участника, типовые задачи.</p>
+      <div class="diff" style="background:rgba(0,229,160,.15);color:var(--accent);">Базовый</div>
+    </div>
+    <div class="level-card" onclick="startEstimate(1)">
+      <h4>🟡 Корпоративный сайт</h4>
+      <p>Сайт IT-компании на 8 страниц. 5 участников, 3D и анимация.</p>
+      <div class="diff" style="background:rgba(255,215,0,.15);color:var(--gold);">Средний</div>
+    </div>
+    <div class="level-card" onclick="startEstimate(2)">
+      <h4>🔴 Интерактивный стенд</h4>
+      <p>Выставочный стенд с тач-панелью, видеостеной и 3D-моделью. 6 участников.</p>
+      <div class="diff" style="background:rgba(255,107,107,.15);color:var(--warn);">Продвинутый</div>
+    </div>
+  </div>
+  <div class="slide-nav">
+    <button class="btn btn-outline btn-sm" onclick="goSlide(111)">← Назад</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 301 — СМЕТА (ДИНАМИЧЕСКАЯ) ═══════════════ -->
+<div class="slide" id="s301">
+  <div class="score-bar"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#ffd700"/></svg> <span class="sc">0</span></div>
+  <div id="estimateContent" style="width:100%;"></div>
+  <div class="slide-nav">
+    <button class="btn btn-outline btn-sm" onclick="goSlide(300)">← Другой проект</button>
+    <button class="btn btn-sm" id="estCheckBtn" onclick="checkEstimate()">✓ Проверить смету</button>
+    <button class="btn btn-sm" id="estNextBtn" style="display:none;" onclick="goSlide(200)">Результаты →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 200 — РЕЗУЛЬТАТЫ ═══════════════ -->
+<div class="slide" id="s200">
+  <div class="tag">Финал</div>
+  <h2>Ваш <span>результат</span></h2>
+  <div id="resultCard" style="width:100%;max-width:500px;padding:32px;border-radius:16px;background:rgba(0,229,160,.06);border:1px solid rgba(0,229,160,.2);text-align:center;margin:16px 0;">
+    <div style="font-size:64px;font-weight:900;color:var(--gold);" id="finalScore">0</div>
+    <div style="font-size:14px;color:var(--muted);margin:4px 0 16px;">очков</div>
+    <div style="font-size:24px;font-weight:800;margin-bottom:8px;" id="finalGrade">—</div>
+    <div style="font-size:13px;color:var(--muted);" id="finalStats"></div>
+  </div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" onclick="resetGame()">🔄 Заново</button>
+    <button class="btn btn-outline" onclick="goSlide(1)">📖 Теория</button>
+    <button class="btn btn-outline" onclick="goSlide(300)">🧾 Ещё смета</button>
+  </div>
+  <div style="margin-top:20px;font-size:12px;color:var(--muted);">Рекорд: <span id="bestScore2" style="color:var(--gold);font-weight:700;">—</span></div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+/* ═══════════════ STATE ═══════════════ */
+let score=0, correct=0, total=0, timers={};
+const best = localStorage.getItem('budgetGameBest')||0;
+document.getElementById('bestScore').textContent = best+' очков';
+
+/* ═══════════════ NAV ═══════════════ */
+function goSlide(id){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('s'+id);
+  if(el){el.classList.add('active');el.scrollTop=0;}
+  updateProgress(id);
+  if(id>=101) startTimer(id);
+  if(id===105) initSort();
+  if(id===111) initSim();
+  if(id===200) showResults();
+  updateAllScores();
+}
+function updateProgress(id){
+  const stages=[0,1,2,3,4,5,6,100,101,102,103,104,105,106,107,108,109,110,111,300,301,200];
+  const idx=stages.indexOf(id);
+  document.getElementById('topBarFill').style.width=(idx<0?0:Math.round(idx/(stages.length-1)*100))+'%';
+}
+function updateAllScores(){
+  document.querySelectorAll('.sc').forEach(s=>s.textContent=score);
+  const sd=document.getElementById('scoreDisplay');if(sd)sd.textContent=score;
+}
+
+/* ═══════════════ TIMER ═══════════════ */
+function startTimer(id){
+  const el=document.getElementById('timer'+id);if(!el)return;
+  let sec=parseInt(el.textContent);
+  if(timers[id])clearInterval(timers[id]);
+  timers[id]=setInterval(()=>{
+    sec--;el.textContent=sec+' с';
+    if(sec<=5)el.classList.add('urgent');
+    if(sec<=0){clearInterval(timers[id]);el.textContent='⏱ 0';
+      document.getElementById('s'+id).querySelectorAll('.q-opt').forEach(o=>o.classList.add('disabled'));
+    }
+  },1000);
+}
+
+/* ═══════════════ QUIZ ═══════════════ */
+function answer(el,qNum,ok){
+  const p=el.parentElement;
+  p.querySelectorAll('.q-opt').forEach(o=>o.classList.add('disabled'));
+  total++;
+  const ex=document.getElementById('ex'+qNum);
+  if(ok){el.classList.add('correct');score+=100;correct++;if(ex)ex.classList.add('show','ok');}
+  else{el.classList.add('wrong');
+    p.querySelectorAll('.q-opt').forEach(o=>{if(o.getAttribute('onclick')&&o.getAttribute('onclick').includes('true'))o.classList.add('correct');});
+    if(ex)ex.classList.add('show','fail');
+  }
+  const nb=document.getElementById('next'+qNum);if(nb)nb.style.display='inline-flex';
+  const sl=el.closest('.slide');if(sl){const tid=sl.id.replace('s','');if(timers[tid])clearInterval(timers[tid]);}
+  updateAllScores();
+}
+
+/* ═══════════════ CALC ═══════════════ */
+function checkCalc(n,cv,tol){
+  const inp=document.getElementById('calcInput'+n);const v=parseFloat(inp.value);
+  const ex=document.getElementById('exCalc'+n);total++;
+  if(Math.abs(v-cv)<=tol){inp.style.borderColor='var(--accent)';score+=150;correct++;if(ex)ex.classList.add('show','ok');}
+  else{inp.style.borderColor='var(--warn)';if(ex)ex.classList.add('show','fail');}
+  const nb=document.getElementById('nextCalc'+n);if(nb)nb.style.display='inline-flex';
+  inp.disabled=true;
+  const sl=inp.closest('.slide');if(sl){const tid=sl.id.replace('s','');if(timers[tid])clearInterval(timers[tid]);}
+  updateAllScores();
+}
+
+/* ═══════════════ SORT GAME ═══════════════ */
+const sortItems=[
+  {name:'Аренда офиса',type:'fixed'},{name:'Лицензия Figma',type:'fixed'},
+  {name:'Субподряд 3D',type:'variable'},{name:'Реклама в Яндексе',type:'variable'},
+  {name:'Зарплата штатного PM',type:'fixed'},{name:'Гонорар фрилансера',type:'variable'},
+];
+let sortTotal=0;
+function initSort(){
+  sortTotal=0;
+  const c=document.getElementById('sortGame');c.innerHTML='';
+  sortItems.forEach((item,i)=>{
+    const r=document.createElement('div');
+    r.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #1e2d40;';
+    r.innerHTML=`<span style="font-size:14px;font-weight:600;flex:1;">${item.name}</span>
+      <button class="btn btn-sm btn-outline" style="font-size:12px;" onclick="sortAnswer(this,${i},'fixed')">Постоянные</button>
+      <button class="btn btn-sm btn-outline" style="font-size:12px;" onclick="sortAnswer(this,${i},'variable')">Переменные</button>`;
+    c.appendChild(r);
+  });
+}
+function sortAnswer(btn,idx,chosen){
+  const row=btn.parentElement;row.querySelectorAll('button').forEach(b=>{b.disabled=true;b.style.opacity='.5';});
+  sortTotal++;total++;
+  if(chosen===sortItems[idx].type){
+    btn.style.opacity='1';btn.style.background='var(--accent)';btn.style.color='var(--bg)';btn.style.borderColor='var(--accent)';
+    score+=80;correct++;
+  } else {
+    btn.style.opacity='1';btn.style.background='var(--warn)';btn.style.color='#fff';btn.style.borderColor='var(--warn)';
+    const ct=sortItems[idx].type;
+    row.querySelectorAll('button').forEach(b=>{
+      if(b.textContent.trim()===(ct==='fixed'?'Постоянные':'Переменные')){b.style.opacity='1';b.style.background='var(--accent)';b.style.color='var(--bg)';b.style.borderColor='var(--accent)';}
+    });
+  }
+  if(sortTotal>=sortItems.length)document.getElementById('nextSort').style.display='inline-flex';
+  updateAllScores();
+}
+
+/* ═══════════════ SIM ═══════════════ */
+const simCats=[
+  {name:'UX-исследование',min:5,max:30,rec:15},{name:'Дизайн (UI)',min:10,max:50,rec:30},
+  {name:'Копирайтинг',min:3,max:20,rec:8},{name:'Разработка',min:10,max:40,rec:25},
+  {name:'Тестирование',min:2,max:15,rec:7},{name:'Резерв',min:0,max:20,rec:10},
+];
+function initSim(){
+  const c=document.getElementById('simGame');
+  c.innerHTML=`<div style="margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+      <span style="color:var(--muted);">Распределено:</span>
+      <span id="simSpent" style="color:var(--accent);font-weight:700;">0 ₽ / 150 000 ₽</span>
+    </div>
+    <div class="budget-bar"><div class="budget-fill" id="simFill" style="width:0%;background:var(--accent);"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px;">
+      <span style="color:var(--muted);">Себест.: <span id="simCost">0 ₽</span></span>
+      <span style="color:var(--muted);">Маржа: <span id="simMargin" style="color:var(--gold);font-weight:700;">100 %</span></span>
+    </div></div><div id="simSliders"></div>
+    <button class="btn btn-sm" style="margin-top:16px;" onclick="checkSim()">Утвердить</button>
+    <div class="explain" id="exSim"></div>`;
+  const sl=document.getElementById('simSliders');
+  simCats.forEach((cat,i)=>{
+    const d=document.createElement('div');d.style.marginBottom='14px';
+    d.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+      <span style="font-weight:600;">${cat.name}</span><span id="simVal${i}" style="color:var(--accent);font-weight:700;">${cat.rec} %</span></div>
+      <input type="range" id="simRange${i}" min="${cat.min}" max="${cat.max}" value="${cat.rec}" style="width:100%;accent-color:#00e5a0;" oninput="updateSim()">`;
+    sl.appendChild(d);
+  });
+  updateSim();
+}
+function updateSim(){
+  let t=0;simCats.forEach((c,i)=>{const v=parseInt(document.getElementById('simRange'+i).value);document.getElementById('simVal'+i).textContent=v+' %';t+=v;});
+  const sp=Math.round(150000*t/100),m=100-t;
+  document.getElementById('simSpent').textContent=sp.toLocaleString('ru')+' ₽ / 150 000 ₽';
+  document.getElementById('simFill').style.width=Math.min(t,100)+'%';
+  document.getElementById('simFill').style.background=t>100?'var(--warn)':'var(--accent)';
+  document.getElementById('simCost').textContent=sp.toLocaleString('ru')+' ₽';
+  document.getElementById('simMargin').textContent=m+' %';
+  document.getElementById('simMargin').style.color=m>=25?'var(--gold)':'var(--warn)';
+}
+function checkSim(){
+  let t=0;simCats.forEach((c,i)=>t+=parseInt(document.getElementById('simRange'+i).value));
+  const m=100-t;total++;const ex=document.getElementById('exSim');
+  if(m>=25&&t<=100){score+=200;correct++;ex.innerHTML='<strong>Отлично!</strong> Маржа '+m+' %. Проект рентабелен.';ex.classList.add('show','ok');}
+  else if(t>100){ex.innerHTML='<strong>Перерасход!</strong> '+t+' % > 100 %. Кассовый разрыв.';ex.classList.add('show','fail');}
+  else{ex.innerHTML='<strong>Маржа низкая:</strong> '+m+' %. Нужно ≥ 25 %.';ex.classList.add('show','fail');}
+  simCats.forEach((c,i)=>document.getElementById('simRange'+i).disabled=true);
+  document.getElementById('nextSim').style.display='inline-flex';
+  updateAllScores();
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* ═══════════════ ESTIMATE ROUND — MAIN ENGINE ═══════════════════ */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+const PROJECTS = [
+  /* ─── 0: Лендинг ─── */
+  {
+    title: 'Промо-лендинг для конференции',
+    client: 'Организатор IT-конференции «TechPulse 2026»',
+    brief: 'Одностраничный промо-сайт: программа, спикеры, регистрация, адаптив. Срок — 2 недели.',
+    deliverables: 'Лендинг (дизайн + вёрстка), мобильная адаптация, подключение формы регистрации',
+    margin: 35,
+    taxRate: 27,
+    roles: [
+      { title:'UX/UI дизайнер',   hint:'Макет, UI-kit, адаптив', rate:1200, hours:24 },
+      { title:'Копирайтер',       hint:'Тексты, CTA, SEO',       rate:800,  hours:10 },
+      { title:'Фронтенд-разраб.', hint:'Вёрстка, формы, анимации',rate:1500, hours:32 },
+      { title:'Проект-менеджер',   hint:'Координация, клиент',     rate:1000, hours:8  },
+    ]
+  },
+  /* ─── 1: Корпоративный сайт ─── */
+  {
+    title: 'Корпоративный сайт IT-компании',
+    client: 'Компания «НейроСофт» — разработка ИИ-решений',
+    brief: '8 страниц: главная, о компании, услуги (3 шт.), портфолио, блог, контакты. 3D-элементы на главной, моушн-анимации. Срок — 5 недель.',
+    deliverables: 'Дизайн 8 страниц, 3D-сцена на главной, моушн-анимации, вёрстка, CMS-интеграция',
+    margin: 40,
+    taxRate: 27,
+    roles: [
+      { title:'Арт-директор',     hint:'Концепция, ревью',        rate:2000, hours:16 },
+      { title:'UX/UI дизайнер',   hint:'Wireframes, UI 8 страниц',rate:1200, hours:56 },
+      { title:'3D-визуализатор',  hint:'Модель, рендеры, WebGL',  rate:1800, hours:24 },
+      { title:'Фронтенд-разраб.', hint:'Вёрстка, CMS, анимации', rate:1500, hours:64 },
+      { title:'Проект-менеджер',   hint:'Планирование, клиент',    rate:1000, hours:20 },
+    ]
+  },
+  /* ─── 2: Интерактивный стенд ─── */
+  {
+    title: 'Интерактивный выставочный стенд',
+    client: 'Девелопер «Горизонт» — форум недвижимости',
+    brief: 'Стенд 18 м²: тач-панель управления, видеостена 3×2 м, стол-витрина с интерактивной картой ЖК, единый сервер. Срок — 6 недель + монтаж.',
+    deliverables: 'UX-сценарии, дизайн интерфейсов, 3D-модель ЖК, разработка софта тач-панели и видеостены, интеграция оборудования, монтаж на площадке',
+    margin: 35,
+    taxRate: 27,
+    roles: [
+      { title:'Арт-директор',      hint:'Концепция стенда, ревью', rate:2000, hours:20 },
+      { title:'UX/UI дизайнер',    hint:'Интерфейсы тач-панели',   rate:1200, hours:40 },
+      { title:'3D-визуализатор',   hint:'Модель ЖК, рендеры',     rate:1800, hours:48 },
+      { title:'Моушн-дизайнер',    hint:'Анимации видеостены',     rate:1600, hours:32 },
+      { title:'Разработчик',       hint:'Софт, интеграция, сервер',rate:1800, hours:80 },
+      { title:'Проект-менеджер',    hint:'Логистика, монтаж',       rate:1000, hours:28 },
+    ]
+  }
+];
+
+let currentProject = null;
+
+function startEstimate(idx){
+  currentProject = idx;
+  const p = PROJECTS[idx];
+  const cont = document.getElementById('estimateContent');
+
+  /* ─── BRIEF ─── */
+  let html = `
+    <div class="tag" style="margin-bottom:12px;">Раунд 7 · Смета / ${['Базовый','Средний','Продвинутый'][idx]}</div>
+    <h2 style="margin-bottom:6px;">${p.title}</h2>
+    <div class="brief-box">
+      <h3>📋 Бриф от клиента</h3>
+      <p><strong>Клиент:</strong> ${p.client}</p>
+      <p><strong>Задача:</strong> ${p.brief}</p>
+      <p><strong>Результат:</strong> ${p.deliverables}</p>
+      <p style="margin-top:8px;color:var(--accent);font-weight:600;">Ваша задача: заполните часы и ставку для каждого участника. Система посчитает стоимость, налоги, маржу и итоговую цену для клиента.</p>
+      <p style="font-size:12px;color:var(--muted);margin-top:6px;">Подсказка: налоги +${p.taxRate} %, целевая маржа ≥ ${p.margin} %</p>
+    </div>
+  `;
+
+  /* ─── TABLE ─── */
+  html += `
+    <div class="est-grid">
+      <div class="est-header">
+        <span>Участник</span><span>Часы</span><span>Ставка ₽/ч</span><span>Стоимость ₽</span><span>С налогами ₽</span>
+      </div>`;
+
+  p.roles.forEach((r,i) => {
+    html += `
+      <div class="est-row" id="estRow${i}">
+        <div><div class="role-name">${r.title}</div><div class="role-hint">${r.hint}</div></div>
+        <div><input id="estH${i}" type="number" placeholder="ч" oninput="recalcEst()"></div>
+        <div><input id="estR${i}" type="number" placeholder="₽/ч" oninput="recalcEst()"></div>
+        <div class="auto-val" id="estCost${i}">—</div>
+        <div class="auto-val" id="estTax${i}">—</div>
+      </div>`;
+  });
+
+  html += `
+      <div class="est-total">
+        <span>ИТОГО себестоимость</span><span id="estTotalH">—</span><span></span><span id="estTotalCost">—</span><span id="estTotalTax">—</span>
+      </div>
+    </div>`;
+
+  /* ─── MARGIN & PRICE ─── */
+  html += `
+    <div class="summary-strip">
+      <div class="summary-item">
+        <div class="s-label">Себестоимость</div>
+        <div class="s-value" id="sumCost" style="color:var(--txt);">0 ₽</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">+ Налоги (${p.taxRate} %)</div>
+        <div class="s-value" id="sumTax" style="color:var(--warn);">0 ₽</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">Полная себест.</div>
+        <div class="s-value" id="sumFull" style="color:var(--accent2);">0 ₽</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">+ Маржа</div>
+        <div class="s-value" id="sumMarginPct" style="color:var(--gold);">0 %</div>
+        <div style="margin-top:4px;">
+          <input type="range" id="marginSlider" min="10" max="80" value="${p.margin}" style="width:100%;accent-color:#ffd700;" oninput="recalcEst()">
+        </div>
+      </div>
+      <div class="summary-item" style="border-color:var(--accent);">
+        <div class="s-label">Цена клиенту</div>
+        <div class="s-value" id="sumPrice" style="color:var(--accent);">0 ₽</div>
+      </div>
+    </div>
+    <div class="explain" id="exEst"></div>
+  `;
+
+  cont.innerHTML = html;
+  document.getElementById('estCheckBtn').style.display='inline-flex';
+  document.getElementById('estNextBtn').style.display='none';
+  goSlide(301);
+}
+
+function recalcEst(){
+  if(currentProject===null) return;
+  const p = PROJECTS[currentProject];
+  let totalH=0, totalCost=0, totalTax=0;
+
+  p.roles.forEach((r,i)=>{
+    const h = parseFloat(document.getElementById('estH'+i).value)||0;
+    const rate = parseFloat(document.getElementById('estR'+i).value)||0;
+    const cost = h * rate;
+    const tax = Math.round(cost * p.taxRate / 100);
+    document.getElementById('estCost'+i).textContent = cost ? cost.toLocaleString('ru')+' ₽' : '—';
+    document.getElementById('estTax'+i).textContent = tax ? tax.toLocaleString('ru')+' ₽' : '—';
+    totalH += h; totalCost += cost; totalTax += tax;
+  });
+
+  document.getElementById('estTotalH').textContent = totalH + ' ч';
+  document.getElementById('estTotalCost').textContent = totalCost.toLocaleString('ru')+' ₽';
+  document.getElementById('estTotalTax').textContent = totalTax.toLocaleString('ru')+' ₽';
+
+  const full = totalCost + totalTax;
+  const mPct = parseInt(document.getElementById('marginSlider').value);
+  const price = Math.round(full * (1 + mPct/100));
+
+  document.getElementById('sumCost').textContent = totalCost.toLocaleString('ru')+' ₽';
+  document.getElementById('sumTax').textContent = totalTax.toLocaleString('ru')+' ₽';
+  document.getElementById('sumFull').textContent = full.toLocaleString('ru')+' ₽';
+  document.getElementById('sumMarginPct').textContent = mPct+' %';
+  document.getElementById('sumPrice').textContent = price.toLocaleString('ru')+' ₽';
+}
+
+function checkEstimate(){
+  if(currentProject===null) return;
+  const p = PROJECTS[currentProject];
+  let totalPoints = 0;
+  let maxPoints = 0;
+  let details = [];
+
+  p.roles.forEach((r,i)=>{
+    const h = parseFloat(document.getElementById('estH'+i).value)||0;
+    const rate = parseFloat(document.getElementById('estR'+i).value)||0;
+    const inp_h = document.getElementById('estH'+i);
+    const inp_r = document.getElementById('estR'+i);
+
+    /* Hours check: ±20% tolerance */
+    const hDiff = Math.abs(h - r.hours) / r.hours;
+    let hScore = 0;
+    if(hDiff <= 0.1){ hScore = 2; inp_h.classList.add('ok-input'); }
+    else if(hDiff <= 0.25){ hScore = 1; inp_h.classList.add('ok-input'); }
+    else { inp_h.classList.add('err-input'); }
+
+    /* Rate check: ±25% tolerance */
+    const rDiff = Math.abs(rate - r.rate) / r.rate;
+    let rScore = 0;
+    if(rDiff <= 0.1){ rScore = 2; inp_r.classList.add('ok-input'); }
+    else if(rDiff <= 0.25){ rScore = 1; inp_r.classList.add('ok-input'); }
+    else { inp_r.classList.add('err-input'); }
+
+    totalPoints += hScore + rScore;
+    maxPoints += 4;
+
+    details.push(`<strong>${r.title}:</strong> план ${r.hours} ч × ${r.rate.toLocaleString('ru')} ₽/ч = ${(r.hours*r.rate).toLocaleString('ru')} ₽ → вы: ${h} ч × ${rate.toLocaleString('ru')} ₽/ч`);
+
+    inp_h.disabled = true;
+    inp_r.disabled = true;
+  });
+
+  /* Correct answers */
+  let correctCost = 0;
+  p.roles.forEach(r => correctCost += r.hours * r.rate);
+  const correctTax = Math.round(correctCost * p.taxRate / 100);
+  const correctFull = correctCost + correctTax;
+  const correctPrice = Math.round(correctFull * (1 + p.margin/100));
+
+  const pct = Math.round(totalPoints / maxPoints * 100);
+  let pts = 0;
+  if(pct >= 80){ pts = 300; } 
+  else if(pct >= 60){ pts = 200; }
+  else if(pct >= 40){ pts = 100; }
+  else { pts = 50; }
+
+  score += pts;
+  total++;
+  if(pct >= 60) correct++;
+
+  const ex = document.getElementById('exEst');
+  const isGood = pct >= 60;
+
+  ex.innerHTML = `
+    <strong>${isGood ? '✓ Хорошая смета!' : '✗ Есть существенные расхождения.'}</strong> Точность: ${pct} % → +${pts} очков<br><br>
+    <strong>Эталонная смета:</strong><br>
+    ${details.join('<br>')}<br><br>
+    <strong>Итого:</strong> Себестоимость ${correctCost.toLocaleString('ru')} ₽ + налоги ${correctTax.toLocaleString('ru')} ₽ = ${correctFull.toLocaleString('ru')} ₽<br>
+    С маржой ${p.margin} % → <strong style="color:var(--accent);">цена клиенту: ${correctPrice.toLocaleString('ru')} ₽</strong>
+  `;
+  ex.classList.add('show', isGood ? 'ok' : 'fail');
+
+  document.getElementById('marginSlider').disabled = true;
+  document.getElementById('estCheckBtn').style.display = 'none';
+  document.getElementById('estNextBtn').style.display = 'inline-flex';
+  updateAllScores();
+}
+
+/* ═══════════════ RESULTS ═══════════════ */
+function showResults(){
+  document.getElementById('finalScore').textContent=score;
+  const pct=total>0?Math.round(correct/total*100):0;
+  let grade='C — Повторите теорию',gc='var(--warn)';
+  if(pct>=90){grade='S — Превосходно!';gc='var(--gold)';}
+  else if(pct>=75){grade='A — Отлично';gc='var(--accent)';}
+  else if(pct>=55){grade='B — Хорошо';gc='var(--accent2)';}
+  document.getElementById('finalGrade').textContent=grade;
+  document.getElementById('finalGrade').style.color=gc;
+  document.getElementById('finalStats').textContent='Правильных: '+correct+' из '+total+' ('+pct+' %)';
+  if(score>parseInt(best))localStorage.setItem('budgetGameBest',score);
+  document.getElementById('bestScore2').textContent=(localStorage.getItem('budgetGameBest')||score)+' очков';
+}
+
+/* ═══════════════ RESET ═══════════════ */
+function resetGame(){
+  score=0;correct=0;total=0;currentProject=null;
+  document.querySelectorAll('.q-opt').forEach(o=>o.classList.remove('correct','wrong','disabled'));
+  document.querySelectorAll('.explain').forEach(e=>e.classList.remove('show','ok','fail'));
+  document.querySelectorAll('[id^="next"]').forEach(b=>b.style.display='none');
+  document.querySelectorAll('.num-input').forEach(i=>{i.disabled=false;i.value='';i.style.borderColor='';});
+  document.querySelectorAll('.timer').forEach(t=>t.classList.remove('urgent'));
+  Object.values(timers).forEach(t=>clearInterval(t));timers={};
+  updateAllScores();goSlide(100);
+}
+</script>
+</body>
+</html>
